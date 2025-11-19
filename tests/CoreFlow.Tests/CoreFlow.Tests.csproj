@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <Nullable>enable</Nullable>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FsCheck" Version="3.1.0" />
+    <PackageReference Include="FsCheck.Xunit" Version="3.1.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="8.0.10" />
+    <PackageReference Include="MediatR" Version="11.1.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="coverlet.collector" Version="6.0.2">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\libs\Common\Charisma.Common.csproj" />
+    <ProjectReference Include="..\..\libs\Contracts\Charisma.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\services\MemberService\Charisma.MemberService.csproj" />
+    <ProjectReference Include="..\..\src\services\IdentityService\Charisma.IdentityService.csproj" />
+    <ProjectReference Include="..\..\src\services\RewardsService\Charisma.RewardsService.csproj" />
+    <ProjectReference Include="..\..\src\services\TokenLedgerService\Charisma.TokenLedgerService.csproj" />
+    <ProjectReference Include="..\..\src\services\NotificationService\Charisma.NotificationService.csproj" />
+    <ProjectReference Include="..\..\src\services\CampaignService\Charisma.CampaignService.csproj" />
+    <ProjectReference Include="..\..\src\services\VoucherService\Charisma.VoucherService.csproj" />
+    <ProjectReference Include="..\..\src\services\AdminService\Charisma.AdminService.csproj" />
+  </ItemGroup>
+
+</Project>
+
+

@@ -1,0 +1,70 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: charisma-services
+  namespace: argocd
+spec:
+  generators:
+    - list:
+        elements:
+          - service: identity-service
+            port: 5000
+          - service: member-service
+            port: 5010
+          - service: token-ledger-service
+            port: 5088
+          - service: rewards-service
+            port: 5055
+          - service: campaign-service
+            port: 5060
+          - service: notification-service
+            port: 5025
+          - service: voucher-service
+            port: 5030
+          - service: admin-service
+            port: 5045
+          - service: saga-host-service
+            port: 5075
+    - list:
+        elements:
+          - env: dev
+            namespace: charisma-dev
+            imageTag: latest
+          - env: staging
+            namespace: charisma-staging
+            imageTag: staging
+          - env: prod
+            namespace: charisma-prod
+            imageTag: stable
+  template:
+    metadata:
+      name: '{{service}}-{{env}}'
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/yourorg/charisma-helm
+        targetRevision: main
+        path: infra/helm/charisma-service
+        helm:
+          valueFiles:
+            - values.yaml
+            - values-{{env}}.yaml
+          parameters:
+            - name: image.repository
+              value: charisma/{{service}}
+            - name: image.tag
+              value: '{{imageTag}}'
+            - name: service.port
+              value: '{{port}}'
+            - name: fullnameOverride
+              value: '{{service}}'
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{namespace}}'
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+

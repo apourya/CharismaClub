@@ -1,0 +1,6 @@
+@Charisma.NotificationService_HostAddress = http://localhost:5243
+
+GET {{Charisma.NotificationService_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

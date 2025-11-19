@@ -1,0 +1,6 @@
+@Charisma.CampaignService_HostAddress = http://localhost:5103
+
+GET {{Charisma.CampaignService_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

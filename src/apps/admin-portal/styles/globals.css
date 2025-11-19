@@ -1,0 +1,11 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  min-height: 100vh;
+  background: #020617;
+  color: #e2e8f0;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+}
+

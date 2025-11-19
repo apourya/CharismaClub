@@ -1,0 +1,571 @@
+version: "3.9"
+
+x-dotnet-env: &dotnet-env
+  ASPNETCORE_ENVIRONMENT: Development
+  ASPNETCORE_URLS: http://0.0.0.0:8080
+  DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "1"
+  Logging__Console__FormatterName: simple
+  Headers__IdempotencyKey: idempotency-key
+
+networks:
+  charisma:
+    driver: bridge
+
+volumes:
+  member-db-data:
+  ledger-db-data:
+  rewards-db-data:
+  voucher-db-data:
+  campaign-db-data:
+  club-db-data:
+  identity-db-data:
+  notification-db-data:
+  admin-db-data:
+  saga-db-data:
+  redpanda-data:
+  schema-registry-data:
+  redis-data:
+  vault-data:
+  minio-data:
+  prometheus-data:
+  grafana-data:
+  seq-data:
+
+services:
+  member-db:
+    image: postgres:16
+    container_name: member-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: member
+      POSTGRES_PASSWORD: member
+      POSTGRES_DB: memberdb
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U member"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - member-db-data:/var/lib/postgresql/data
+    networks:
+      - charisma
+
+  ledger-db:
+    image: postgres:16
+    container_name: ledger-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ledger
+      POSTGRES_PASSWORD: ledger
+      POSTGRES_DB: ledgerdb
+    ports:
+      - "5434:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ledger"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - ledger-db-data:/var/lib/postgresql/data
+    networks:
+      - charisma
+
+  rewards-db:
+    image: postgres:16
+    container_name: rewards-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: rewards
+      POSTGRES_PASSWORD: rewards
+      POSTGRES_DB: rewardsdb
+    ports:
+      - "5435:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rewards"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - rewards-db-data:/var/lib/postgresql/data
+    networks:
+      - charisma
+
+  voucher-db:
+    image: postgres:16
+    container_name: voucher-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: voucher
+      POSTGRES_PASSWORD: voucher
+      POSTGRES_DB: voucherdb
+    ports:
+      - "5436:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U voucher"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - voucher-db-data:/var/lib/postgresql/data
+    networks:
+      - charisma
+
+  campaign-db:
+    image: postgres:16
+    container_name: campaign-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: campaign
+      POSTGRES_PASSWORD: campaign
+      POSTGRES_DB: campaigndb
+    ports:
+      - "5437:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U campaign"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - campaign-db-data:/var/lib/postgresql/data
+    networks:
+      - charisma
+
+  club-db:
+    image: postgres:16
+    container_name: club-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: club
+      POSTGRES_PASSWORD: club
+      POSTGRES_DB: clubdb
+    ports:
+      - "5438:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U club"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - club-db-data:/var/lib/postgresql/data
+    networks:
+      - charisma
+
+  identity-db:
+    image: postgres:16
+    container_name: identity-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: identity
+      POSTGRES_PASSWORD: identity
+      POSTGRES_DB: identitydb
+    ports:
+      - "5439:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U identity"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - identity-db-data:/var/lib/postgresql/data
+    networks:
+      - charisma
+
+  notification-db:
+    image: postgres:16
+    container_name: notification-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: notification
+      POSTGRES_PASSWORD: notification
+      POSTGRES_DB: notificationdb
+    ports:
+      - "5440:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U notification"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - notification-db-data:/var/lib/postgresql/data
+    networks:
+      - charisma
+
+  admin-db:
+    image: postgres:16
+    container_name: admin-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: admindb
+    ports:
+      - "5441:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - admin-db-data:/var/lib/postgresql/data
+    networks:
+      - charisma
+
+  saga-db:
+    image: postgres:16
+    container_name: saga-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: saga
+      POSTGRES_PASSWORD: saga
+      POSTGRES_DB: sagadb
+    ports:
+      - "5442:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U saga"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - saga-db-data:/var/lib/postgresql/data
+    networks:
+      - charisma
+    image: postgres:16
+    container_name: admin-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: admindb
+    ports:
+      - "5441:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - admin-db-data:/var/lib/postgresql/data
+    networks:
+      - charisma
+
+  redpanda:
+    image: vectorized/redpanda:v23.3.10
+    container_name: redpanda
+    restart: unless-stopped
+    command:
+      [
+        "redpanda",
+        "start",
+        "--mode",
+        "dev-container",
+        "--smp",
+        "1",
+        "--reserve-memory",
+        "0M",
+        "--overprovisioned",
+        "--kafka-addr",
+        "0.0.0.0:9092",
+        "--advertise-kafka-addr",
+        "redpanda:9092",
+        "--schema-registry-addr",
+        "0.0.0.0:8081",
+        "--rpc-addr",
+        "0.0.0.0:33145",
+        "--advertise-rpc-addr",
+        "redpanda:33145"
+      ]
+    ports:
+      - "9092:9092"
+      - "9644:9644"
+    volumes:
+      - redpanda-data:/var/lib/redpanda/data
+    networks:
+      - charisma
+
+  schema-registry:
+    image: quay.io/redpanda-data/schema-registry:latest
+    container_name: schema-registry
+    restart: unless-stopped
+    environment:
+      SCHEMA_REGISTRY_KAFKA_BROKERS: redpanda:9092
+      SCHEMA_REGISTRY_LISTEN_ADDRESS: 0.0.0.0
+      SCHEMA_REGISTRY_HOST_NAME: schema-registry
+    ports:
+      - "8081:8081"
+    depends_on:
+      - redpanda
+    volumes:
+      - schema-registry-data:/var/lib/schema-registry/data
+    networks:
+      - charisma
+
+  redpanda-console:
+    image: docker.redpanda.com/vectorized/console:latest
+    container_name: redpanda-console
+    restart: unless-stopped
+    environment:
+      KAFKA_BROKERS: redpanda:9092
+      SCHEMA_REGISTRY_ENABLED: "true"
+      SCHEMA_REGISTRY_URL: http://schema-registry:8081
+    ports:
+      - "8080:8080"
+    depends_on:
+      - redpanda
+      - schema-registry
+    networks:
+      - charisma
+
+  redis:
+    image: redis:7
+    container_name: redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - charisma
+
+  vault:
+    image: hashicorp/vault:1.15
+    container_name: vault
+    restart: unless-stopped
+    cap_add:
+      - IPC_LOCK
+    environment:
+      VAULT_DEV_ROOT_TOKEN_ID: root
+      VAULT_DEV_LISTEN_ADDRESS: 0.0.0.0:8200
+    ports:
+      - "8200:8200"
+    networks:
+      - charisma
+
+  minio:
+    image: minio/minio:RELEASE.2024-06-04T19-20-08Z
+    container_name: minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: admin
+      MINIO_ROOT_PASSWORD: password123
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio-data:/data
+    networks:
+      - charisma
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.57
+    container_name: jaeger
+    restart: unless-stopped
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "16686:16686"
+      - "4317:4317"
+      - "4318:4318"
+    networks:
+      - charisma
+
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    container_name: prometheus
+    restart: unless-stopped
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+    networks:
+      - charisma
+
+  grafana:
+    image: grafana/grafana:10.4.5
+    container_name: grafana
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: charisma
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+      - jaeger
+    networks:
+      - charisma
+
+  seq:
+    image: datalust/seq:2024.2
+    container_name: seq
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      SEQ_FIRSTRUN_ADMINPASSWORD: charisma
+    ports:
+      - "5341:80"
+    volumes:
+      - seq-data:/data
+    networks:
+      - charisma
+
+  member-service:
+    build:
+      context: ..
+      dockerfile: src/services/MemberService/Dockerfile
+    container_name: member-service
+    restart: unless-stopped
+    environment:
+      <<: *dotnet-env
+      ConnectionStrings__MemberDb: Host=member-db;Port=5432;Database=memberdb;Username=member;Password=member
+      LedgerService__BaseUrl: http://token-ledger-service:8080
+      Serilog__WriteTo__0__Name: Console
+    ports:
+      - "5010:8080"
+    depends_on:
+      member-db:
+        condition: service_healthy
+      token-ledger-service:
+        condition: service_started
+    networks:
+      - charisma
+
+  token-ledger-service:
+    build:
+      context: ..
+      dockerfile: src/services/TokenLedgerService/Dockerfile
+    container_name: token-ledger-service
+    restart: unless-stopped
+    environment:
+      <<: *dotnet-env
+      ConnectionStrings__LedgerDb: Host=ledger-db;Port=5432;Database=ledgerdb;Username=ledger;Password=ledger
+      Serilog__WriteTo__0__Name: Console
+    ports:
+      - "5088:8080"
+    depends_on:
+      ledger-db:
+        condition: service_healthy
+    networks:
+      - charisma
+
+  rewards-service:
+    build:
+      context: ..
+      dockerfile: src/services/RewardsService/Dockerfile
+    container_name: rewards-service
+    restart: unless-stopped
+    environment:
+      <<: *dotnet-env
+      ConnectionStrings__RewardsDb: Host=rewards-db;Port=5432;Database=rewardsdb;Username=rewards;Password=rewards
+      LedgerService__BaseUrl: http://token-ledger-service:8080
+      Serilog__WriteTo__0__Name: Console
+    ports:
+      - "5055:8080"
+    depends_on:
+      rewards-db:
+        condition: service_healthy
+      token-ledger-service:
+        condition: service_started
+    networks:
+      - charisma
+
+  identity-service:
+    build:
+      context: ..
+      dockerfile: src/services/IdentityService/Dockerfile
+    container_name: identity-service
+    restart: unless-stopped
+    environment:
+      <<: *dotnet-env
+      ConnectionStrings__IdentityDb: Host=identity-db;Port=5432;Database=identitydb;Username=identity;Password=identity
+      Serilog__WriteTo__0__Name: Console
+    ports:
+      - "5000:8080"
+    depends_on:
+      identity-db:
+        condition: service_healthy
+    networks:
+      - charisma
+
+  saga-host-service:
+    build:
+      context: ..
+      dockerfile: src/services/SagaHostService/Dockerfile
+    container_name: saga-host-service
+    restart: unless-stopped
+    environment:
+      <<: *dotnet-env
+      ConnectionStrings__SagaDb: Host=saga-db;Port=5432;Database=sagadb;Username=saga;Password=saga
+      RewardsService__BaseUrl: http://rewards-service:8080
+      Serilog__WriteTo__0__Name: Console
+    ports:
+      - "5075:8080"
+    depends_on:
+      saga-db:
+        condition: service_healthy
+      rewards-service:
+        condition: service_started
+    networks:
+      - charisma
+
+  notification-service:
+    build:
+      context: ..
+      dockerfile: src/services/NotificationService/Dockerfile
+    container_name: notification-service
+    restart: unless-stopped
+    environment:
+      <<: *dotnet-env
+      ConnectionStrings__NotificationDb: Host=notification-db;Port=5432;Database=notificationdb;Username=notification;Password=notification
+      Serilog__WriteTo__0__Name: Console
+    ports:
+      - "5025:8080"
+    depends_on:
+      notification-db:
+        condition: service_healthy
+    networks:
+      - charisma
+
+  campaign-service:
+    build:
+      context: ..
+      dockerfile: src/services/CampaignService/Dockerfile
+    container_name: campaign-service
+    restart: unless-stopped
+    environment:
+      <<: *dotnet-env
+      ConnectionStrings__CampaignDb: Host=campaign-db;Port=5432;Database=campaigndb;Username=campaign;Password=campaign
+      Serilog__WriteTo__0__Name: Console
+    ports:
+      - "5060:8080"
+    depends_on:
+      campaign-db:
+        condition: service_healthy
+    networks:
+      - charisma
+
+  admin-service:
+    build:
+      context: ..
+      dockerfile: src/services/AdminService/Dockerfile
+    container_name: admin-service
+    restart: unless-stopped
+    environment:
+      <<: *dotnet-env
+      ConnectionStrings__AdminDb: Host=admin-db;Port=5432;Database=admindb;Username=admin;Password=admin
+      Serilog__WriteTo__0__Name: Console
+    ports:
+      - "5045:8080"
+    depends_on:
+      admin-db:
+        condition: service_healthy
+    networks:
+      - charisma
+
+

@@ -1,0 +1,6 @@
+@Charisma.VoucherService_HostAddress = http://localhost:5126
+
+GET {{Charisma.VoucherService_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

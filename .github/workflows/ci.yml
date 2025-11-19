@@ -1,0 +1,225 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+env:
+  DOTNET_VERSION: '8.0.x'
+  NODE_VERSION: '20.x'
+
+jobs:
+  lint:
+    name: Lint & Format Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      
+      - name: Restore dependencies
+        run: dotnet restore Charisma.sln
+      
+      - name: Run dotnet format check
+        run: dotnet format Charisma.sln --verify-no-changes --verbosity diagnostic
+
+  unit-tests:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      
+      - name: Restore dependencies
+        run: dotnet restore Charisma.sln
+      
+      - name: Build solution
+        run: dotnet build Charisma.sln --no-restore --configuration Release
+      
+      - name: Run unit tests
+        run: dotnet test Charisma.sln --no-build --configuration Release --verbosity normal --collect:"XPlat Code Coverage" --results-directory:"${{ github.workspace }}/TestResults"
+      
+      - name: Upload coverage reports
+        uses: codecov/codecov-action@v4
+        with:
+          files: ${{ github.workspace }}/TestResults/**/coverage.cobertura.xml
+          flags: unittests
+
+  contract-tests:
+    name: Contract Tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: testdb
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+      
+      redpanda:
+        image: docker.redpanda.com/vectorized/redpanda:v23.3.10
+        env:
+          REDPANDA_ENABLE_WASM: "true"
+        options: >-
+          --health-cmd "rpk cluster health"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 9092:9092
+      
+      schema-registry:
+        image: quay.io/redpanda-data/schema-registry:latest
+        env:
+          SCHEMA_REGISTRY_KAFKA_BROKERS: redpanda:9092
+        depends_on:
+          - redpanda
+        ports:
+          - 8081:8081
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      
+      - name: Restore dependencies
+        run: dotnet restore Charisma.sln
+      
+      - name: Build solution
+        run: dotnet build Charisma.sln --no-restore --configuration Release
+      
+      - name: Run contract tests
+        env:
+          ConnectionStrings__MemberDb: "Host=localhost;Port=5432;Database=testdb;Username=postgres;Password=postgres"
+          ConnectionStrings__LedgerDb: "Host=localhost;Port=5432;Database=testdb;Username=postgres;Password=postgres"
+          ConnectionStrings__RewardsDb: "Host=localhost;Port=5432;Database=testdb;Username=postgres;Password=postgres"
+          Kafka__BootstrapServers: "localhost:9092"
+        run: dotnet test Charisma.sln --no-build --configuration Release --filter "Category=Contract" --verbosity normal
+
+  e2e-tests:
+    name: E2E Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      
+      - name: Install Playwright
+        run: npm install -g @playwright/test
+      
+      - name: Install dependencies
+        run: |
+          cd src/apps/member-portal && npm ci
+          cd ../admin-portal && npm ci
+          cd ../monitoring && npm ci
+      
+      - name: Build services
+        run: dotnet build Charisma.sln --configuration Release
+      
+      - name: Start services with docker-compose
+        run: |
+          cd infra
+          docker-compose up -d
+          sleep 30
+      
+      - name: Run E2E tests
+        run: |
+          cd src/apps/member-portal
+          npx playwright test
+      
+      - name: Stop services
+        if: always()
+        run: |
+          cd infra
+          docker-compose down
+
+  security-scan:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+      
+      - name: Upload Trivy results to GitHub Security
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: 'trivy-results.sarif'
+      
+      - name: Run dotnet security audit
+        run: |
+          dotnet list Charisma.sln package --vulnerable --include-transitive
+
+  build-docker:
+    name: Build Docker Images
+    runs-on: ubuntu-latest
+    needs: [lint, unit-tests]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    strategy:
+      matrix:
+        service:
+          - IdentityService
+          - MemberService
+          - TokenLedgerService
+          - RewardsService
+          - CampaignService
+          - NotificationService
+          - VoucherService
+          - AdminService
+          - SagaHostService
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+      
+      - name: Build and push
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: src/services/${{ matrix.service }}/Dockerfile
+          push: true
+          tags: |
+            charisma/${{ matrix.service }}:latest
+            charisma/${{ matrix.service }}:${{ github.sha }}
+          cache-from: type=registry,ref=charisma/${{ matrix.service }}:buildcache
+          cache-to: type=registry,ref=charisma/${{ matrix.service }}:buildcache,mode=max
+

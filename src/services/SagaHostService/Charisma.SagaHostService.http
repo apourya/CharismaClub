@@ -1,0 +1,6 @@
+@Charisma.SagaHostService_HostAddress = http://localhost:5158
+
+GET {{Charisma.SagaHostService_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

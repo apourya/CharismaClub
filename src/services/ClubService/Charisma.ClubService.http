@@ -1,0 +1,6 @@
+@Charisma.ClubService_HostAddress = http://localhost:5150
+
+GET {{Charisma.ClubService_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,189 @@
+syntax = "proto3";
+
+package charisma.loyalty.v1;
+
+message LedgerPosting {
+  string posting_id = 1;
+  string account_id = 2;
+  double amount = 3;
+  string direction = 4;
+}
+
+message JournalEntryPosted {
+  string journal_id = 1;
+  string reference = 2;
+  string currency = 3;
+  double total_amount = 4;
+  repeated LedgerPosting postings = 5;
+  string posted_at = 6;
+  string schema_version = 7;
+}
+
+message PointsAwarded {
+  string member_id = 1;
+  double amount = 2;
+  string currency = 3;
+  string campaign_id = 4;
+  string reason = 5;
+  string occurred_at = 6;
+  string schema_version = 7;
+}
+
+message RewardReserved {
+  string reservation_id = 1;
+  string reward_id = 2;
+  string member_id = 3;
+  int32 quantity = 4;
+  string reserved_at = 5;
+  string schema_version = 6;
+}
+
+message ReservationCreated {
+  string reservation_id = 1;
+  string member_id = 2;
+  double amount = 3;
+  string currency = 4;
+  string reason = 5;
+  string expires_at = 6;
+  string schema_version = 7;
+}
+
+message VoucherRedeemed {
+  string voucher_id = 1;
+  string member_id = 2;
+  string reward_id = 3;
+  string redeemed_at = 4;
+  string schema_version = 5;
+}
+
+message MemberRegistered {
+  string member_id = 1;
+  string email = 2;
+  string registered_at = 3;
+  string schema_version = 4;
+}
+
+message MemberKycSubmitted {
+  string member_id = 1;
+  string document_id = 2;
+  string document_type = 3;
+  string submitted_at = 4;
+  string schema_version = 5;
+}
+
+message MemberKycVerified {
+  string member_id = 1;
+  bool approved = 2;
+  string reason = 3;
+  string completed_at = 4;
+  string schema_version = 5;
+}
+
+message TierAssigned {
+  string member_id = 1;
+  string tier = 2;
+  double tier_points = 3;
+  string assigned_at = 4;
+  string actor = 5;
+  string schema_version = 6;
+}
+
+message RewardRedeemed {
+  string reservation_id = 1;
+  string reward_id = 2;
+  string member_id = 3;
+  string capture_journal_id = 4;
+  string redeemed_at = 5;
+  string schema_version = 6;
+}
+
+message RewardReservationCancelled {
+  string reservation_id = 1;
+  string reward_id = 2;
+  string member_id = 3;
+  string cancelled_at = 4;
+  string reason = 5;
+  string schema_version = 6;
+}
+
+message ReservationReleased {
+  string reservation_id = 1;
+  string member_id = 2;
+  double amount = 3;
+  string currency = 4;
+  string reason = 5;
+  string released_at = 6;
+  string schema_version = 7;
+}
+
+message UserCreated {
+  string user_id = 1;
+  string email = 2;
+  string display_name = 3;
+  string locale = 4;
+  string created_at = 5;
+  string schema_version = 6;
+}
+
+message CampaignCreated {
+  string campaign_id = 1;
+  string name = 2;
+  string description = 3;
+  double budget = 4;
+  string currency = 5;
+  string created_at = 6;
+  string schema_version = 7;
+}
+
+message CampaignActivated {
+  string campaign_id = 1;
+  string activated_at = 2;
+  string schema_version = 3;
+}
+
+message NotificationSent {
+  string notification_id = 1;
+  string member_id = 2;
+  string template_name = 3;
+  string channel = 4;
+  string sent_at = 5;
+  string schema_version = 6;
+}
+
+message VoucherBatchGenerated {
+  string batch_id = 1;
+  string reward_id = 2;
+  int32 count = 3;
+  string generated_at = 4;
+  string schema_version = 5;
+}
+
+message VoucherIssued {
+  string voucher_id = 1;
+  string batch_id = 2;
+  string member_id = 3;
+  string issued_at = 4;
+  string schema_version = 5;
+}
+
+message AdjustmentRequested {
+  string adjustment_id = 1;
+  string member_id = 2;
+  double amount = 3;
+  string currency = 4;
+  string reason = 5;
+  string requested_by = 6;
+  string requested_at = 7;
+  string schema_version = 8;
+}
+
+message AdjustmentApproved {
+  string adjustment_id = 1;
+  string member_id = 2;
+  double amount = 3;
+  string currency = 4;
+  string approved_by = 5;
+  string approved_at = 6;
+  string schema_version = 7;
+}
+

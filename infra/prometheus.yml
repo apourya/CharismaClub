@@ -1,0 +1,30 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: member-service
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - member-service:8080
+
+  - job_name: token-ledger-service
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - token-ledger-service:8080
+
+  - job_name: rewards-service
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - rewards-service:8080
+
+  - job_name: redpanda
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - redpanda:9644
+
+
